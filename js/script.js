@@ -1,10 +1,30 @@
 // script.js
 document.addEventListener("DOMContentLoaded", () => {
+    configurarDestinosPwa();
     inicializarTema();
     document.getElementById("current-year").textContent = new Date().getFullYear();
     consultar();
     // setInterval(consultar, 60000);
 });
+
+function pwaInstalado() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+
+function targetExterno() {
+    return pwaInstalado() ? "_self" : "_blank";
+}
+
+function configurarDestinosPwa() {
+    if (!pwaInstalado()) {
+        return;
+    }
+
+    document.querySelectorAll('a[target="_blank"], form[target="_blank"]').forEach(element => {
+        element.target = "_self";
+    });
+}
 
 function inicializarTema() {
     const temaSalvo = localStorage.getItem("preferencia-tema");
@@ -115,7 +135,7 @@ async function consultarDOJB() {
             <b>${item.title}</b> (${item.pubDate})<br>
             <i>${item.artType}</i><br>
             <small>${item.hierarchyStr}</small><br>
-            <a href="${item.url}" target="_blank">Acessar publicação</a>
+            <a href="${item.url}" target="${targetExterno()}" rel="noopener noreferrer">Acessar publicação</a>
           </div>
         `;
             });
@@ -126,7 +146,7 @@ async function consultarDOJB() {
         clearInterval(intervalId);
         document.getElementById("dojb").innerHTML = `
             <p>Erro na consulta.</p>
-            <p>Acesse diretamente no Jusbrasil: <a href="https://www.jusbrasil.com.br/diarios/busca?o=data&q=%22Carlos+Henrique+Araujo+Alves%22" target="_blank">Jusbrasil</a></p>
+            <p>Acesse diretamente no Jusbrasil: <a href="https://www.jusbrasil.com.br/diarios/busca?o=data&q=%22Carlos+Henrique+Araujo+Alves%22" target="${targetExterno()}" rel="noopener noreferrer">Jusbrasil</a></p>
         `;
     }
 }
@@ -182,7 +202,7 @@ async function consultarDOU() {
             <b>${item.title}</b> (${item.pubDate})<br>
             <i>${item.artType}</i><br>
             <small>${item.hierarchyStr}</small><br>
-            <a href="https://www.in.gov.br/en/web/dou/-/${item.urlTitle}" target="_blank">Acessar publicação</a>
+            <a href="https://www.in.gov.br/en/web/dou/-/${item.urlTitle}" target="${targetExterno()}" rel="noopener noreferrer">Acessar publicação</a>
           </div>
         `;
             });
@@ -203,10 +223,10 @@ function mostrarAlternativasDOU(box, refreshButton) {
     box.innerHTML = `
         <p class="error-message" role="status">Não foi possível consultar automaticamente. Tente abrir a busca:</p>
         <div class="fallback-actions">
-            <a id="btnBuscaDOU" href="https://www.in.gov.br/consulta/-/buscar/dou?q=%22carlos+henrique+ara%C3%BAjo+alves%22&s=todos&exactDate=all&sortType=0" target="_blank" rel="noopener noreferrer">
+            <a id="btnBuscaDOU" href="https://www.in.gov.br/consulta/-/buscar/dou?q=%22carlos+henrique+ara%C3%BAjo+alves%22&s=todos&exactDate=all&sortType=0" target="${targetExterno()}" rel="noopener noreferrer">
                 <span class="icon" aria-hidden="true">↗</span> Abrir resultado no DOU
             </a>
-            <a id="btnBuscaDOUalternativo" href="https://pesquisa.in.gov.br/imprensa/core/start.action" target="_blank" rel="noopener noreferrer">
+            <a id="btnBuscaDOUalternativo" href="https://pesquisa.in.gov.br/imprensa/core/start.action" target="${targetExterno()}" rel="noopener noreferrer">
                 <span class="icon" aria-hidden="true">↗</span> Abrir busca alternativa
             </a>
         </div>
@@ -256,7 +276,7 @@ async function consultarDOESP() {
                 <b>${item.title}</b> (${new Date(item.date).toLocaleDateString("pt-BR")})<br>
                 <i>${item.publicationTypeId === "53af8d5d-53db-490b-974e-0a0b20a96dde" ? "Edital" : "Publicação"}</i><br>
                 <small>${item.hierarchy}</small><br>
-                <a href="https://www.doe.sp.gov.br/${item.slug}" target="_blank">Acessar publicação</a>
+                <a href="https://www.doe.sp.gov.br/${item.slug}" target="${targetExterno()}" rel="noopener noreferrer">Acessar publicação</a>
             </div>
             `;
             });
@@ -276,7 +296,7 @@ function mostrarAlternativasDOESP(box, refreshButton) {
     box.innerHTML = `
         <p class="error-message" role="status">Não foi possível consultar automaticamente. Acesse a página oficial:</p>
         <div class="fallback-actions">
-            <a id="btnBuscaDOESP" href="https://www.doe.sp.gov.br/busca-avancada" target="_blank" rel="noopener noreferrer">
+            <a id="btnBuscaDOESP" href="https://www.doe.sp.gov.br/busca-avancada" target="${targetExterno()}" rel="noopener noreferrer">
                 <span class="icon" aria-hidden="true">↗</span> Abrir busca oficial do DOESP
             </a>
         </div>
@@ -318,7 +338,7 @@ async function consultarDOSP() {
         clearInterval(intervalId);
         document.getElementById("dosp").innerHTML = `
             <p>Erro na consulta.</p>
-            <p>Acesse diretamente no Diário Oficial da Cidade de São Paulo: <a href="https://diariooficial.prefeitura.sp.gov.br/md_epubli_controlador.php?acao=materias_pesquisar" target="_blank">DOSP</a></p>
+            <p>Acesse diretamente no Diário Oficial da Cidade de São Paulo: <a href="https://diariooficial.prefeitura.sp.gov.br/md_epubli_controlador.php?acao=materias_pesquisar" target="${targetExterno()}" rel="noopener noreferrer">DOSP</a></p>
         `;
     }
 }
